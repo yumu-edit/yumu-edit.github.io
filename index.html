@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yumu edit</title>
+<meta name="claude:search" content="Video montajchining shaxsiy sayti montaj dasturi oynasi ko'rinishida: Media Pool'da ishlar, Viewer'da oldin/keyin rang berishni surib solishtirish, Inspector'da ma'lumotlar, Timeline'da darslar treklari va pastda sahifa tugmalari. To'q kulrang panellar, ko'k video va yashil audio kliplar, qizil playhead. Portfolio, link-in-bio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500;1,800&family=Space+Grotesk:wght@400;500&family=Bebas+Neue&family=Poppins:wght@600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1a1a1c;--win:#202022;--panel:#28282b;--head:#2f2f33;--edge:#111113;--ink:#e6e6e8;--mute:#9a9aa0;--dim:#6d6d73;--vid:#3d6fb8;--vid2:#4f86d6;--aud:#3f8a5a;--title:#9b59b6;--ph:#e5463a;--sel:#f39c3d}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+a{color:inherit}
+.mono{font-family:"JetBrains Mono",monospace}
+.app{max-width:1440px;margin:0 auto;padding:12px max(1.5vw,10px)}
+.bar{display:flex;align-items:center;gap:12px;background:var(--head);border:1px solid var(--edge);border-radius:6px 6px 0 0;padding:6px 12px;font-size:13px;color:var(--mute)}
+.dots{display:flex;gap:6px}.dots i{width:11px;height:11px;border-radius:50%;background:#5a5a60}
+.bar .name{margin:0 auto;font-weight:600;color:var(--ink)}
+.tools{display:flex;gap:4px;background:var(--win);border:1px solid var(--edge);border-top:0;padding:6px;overflow-x:auto}
+.tools a{flex:none;text-decoration:none;font-size:13px;color:var(--ink);padding:7px 12px;border-radius:4px;display:flex;gap:7px;align-items:center}
+.tools a:hover{background:var(--panel);color:var(--ink)}
+.tools svg{width:15px;height:15px}
+.work{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;background:var(--edge);border:1px solid var(--edge);border-top:0}.viewer{order:1}.insp{order:2}.pool{order:3}
+.viewer .stage{min-height:min(62vh,640px)}.viewer .screen{max-width:min(100%,calc(62vh * 16 / 9))}
+.insp .ins{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px 40px;align-items:start;padding:22px}.insp .l,.insp .r{display:flex;flex-direction:column;gap:14px}.insp .l{gap:10px}
+@media(max-width:860px){.insp .ins{grid-template-columns:minmax(0,1fr)}}
+.pool .bins{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:14px;padding:16px}
+@media(max-width:700px){.viewer .stage{min-height:0}}
+.pnl{background:var(--panel);display:flex;flex-direction:column}
+.ph{display:flex;justify-content:space-between;align-items:center;background:var(--head);padding:7px 12px;font-size:12.5px;font-weight:600;color:var(--mute);border-bottom:1px solid var(--edge)}
+.ph b{color:var(--ink);font-weight:600;display:inline-flex;align-items:center;gap:7px}.ph b svg{width:14px;height:14px;flex:none}
+/* media pool */
+.bins{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;padding:12px}
+.clipc{text-decoration:none;display:block;border-radius:4px;padding:4px;border:2px solid transparent}
+.clipc:hover,.clipc:focus-visible{border-color:var(--sel);outline:none}
+.th{aspect-ratio:16/10;border-radius:3px;position:relative}
+.th::after{content:"";position:absolute;right:4px;bottom:4px;width:18px;height:12px;border-radius:2px;background:rgba(0,0,0,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7 5l9 5-9 5z' fill='white'/%3E%3C/svg%3E") center/10px no-repeat}
+.clipc span{display:block;font-size:12.5px;margin-top:5px;line-height:1.3}
+.clipc small{color:var(--dim);font-size:12px}
+/* viewer */
+.vtop{display:flex;justify-content:center;padding:7px 12px;font-size:12.5px;color:var(--mute);background:var(--head);border-bottom:1px solid var(--edge)}
+.stage{background:#0c0c0d;padding:clamp(10px,2vw,22px);flex:1;display:grid;place-items:center}
+.screen{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;touch-action:pan-y}
+.screen svg,.screen img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.screen .after{clip-path:inset(0 0 0 var(--x,50%))}
+.screen .line{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;background:#fff;pointer-events:none}
+.screen .line::after{content:"◀ ▶";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;color:#111;font-size:11px;padding:7px 8px;border-radius:999px;white-space:nowrap}
+.screen .tag{position:absolute;top:8px;font-size:12px;font-weight:600;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:3px}
+.screen input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}.screen .vnav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:34px;height:34px;border-radius:50%;border:none;background:rgba(0,0,0,.5);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}.screen .vnav:hover{background:rgba(0,0,0,.78)}.screen .vprev{left:8px}.screen .vnext{right:8px}.screen .vdots{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:6px}.screen .vdots button{width:8px;height:8px;border-radius:50%;border:none;background:rgba(255,255,255,.5);cursor:pointer;padding:0}.screen .vdots button.on{background:var(--sel)}.screen .vcap{position:absolute;bottom:8px;right:10px;z-index:5;font-size:11px;font-weight:600;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:3px}
+.trans{display:flex;align-items:center;justify-content:center;gap:22px;padding:10px;background:var(--panel);color:var(--mute);border-top:1px solid var(--edge);font-size:14px}
+.trans .mono{color:var(--ink);font-size:13px}
+.trans .play{color:var(--ink)}
+/* inspector */
+.ins{padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:clamp(28px,3vw,38px);line-height:1.08;margin:0;font-weight:800}
+.lead{color:var(--mute);margin:0}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:5px;font-weight:600;text-decoration:none;background:var(--head);border:1px solid #45454b;font-size:14px}
+.btn.main{background:var(--sel);border-color:var(--sel);color:#1a1a1c}
+.btn:hover{filter:brightness(1.1)}
+.btn:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.sect{font-size:12.5px;font-weight:600;color:var(--mute);border-bottom:1px solid #3a3a3f;padding-bottom:6px;display:flex;justify-content:space-between}
+.prop{display:grid;grid-template-columns:11em minmax(0,1fr);gap:10px;font-size:14px;padding:3px 0}
+.prop span{color:var(--mute)}
+.slider{height:4px;background:#3a3a3f;border-radius:2px;position:relative;margin-top:9px}
+.slider i{position:absolute;left:0;top:0;bottom:0;width:var(--v);background:var(--sel);border-radius:2px}
+.slider i::after{content:"";position:absolute;right:-6px;top:-4px;width:12px;height:12px;border-radius:50%;background:#ddd}
+.rng{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;margin:9px 0;cursor:pointer;background:linear-gradient(90deg,#45b8c4,#f39c3d) no-repeat,#3a3a3f;background-size:var(--v,50%) 100%,100% 100%}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#eee;border:0;box-shadow:0 1px 3px rgba(0,0,0,.4);cursor:pointer}
+.rng::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#eee;border:0;cursor:pointer}
+.rng:focus-visible{outline:2px solid var(--sel);outline-offset:4px}
+/* timeline */
+.tl{margin-top:4px;background:var(--panel);border:1px solid var(--edge)}
+.rul{display:grid;grid-template-columns:110px minmax(0,1fr);background:var(--head);border-bottom:1px solid var(--edge)}
+.rul .tc{padding:6px 10px;color:var(--ph);font-size:13px}
+.rul .marks{position:relative;display:flex;justify-content:space-between;padding:6px 8px;font-size:11.5px;color:var(--dim);background:repeating-linear-gradient(90deg,#45454b 0 1px,transparent 1px 2.5%) bottom/100% 6px no-repeat}
+.lanes{position:relative}
+.tr{display:grid;grid-template-columns:110px minmax(0,1fr);border-bottom:1px solid var(--edge);min-height:60px}
+.tr .hd{background:var(--head);padding:8px 10px;font-size:12.5px;color:var(--mute);display:flex;flex-direction:column;justify-content:center;border-right:1px solid var(--edge)}
+.tr .hd b{color:var(--ink);font-size:13px}
+.tr .ln{position:relative;padding:6px 0}
+.c{position:relative;margin-left:var(--s);width:var(--w);min-width:150px;max-width:calc(100% - var(--s) + 150px);height:100%;min-height:48px;background:var(--c);border-radius:3px;padding:6px 10px;font-size:13px;border:1px solid rgba(255,255,255,.18)}
+.c b{display:block;font-size:14px}
+.c small{opacity:.85}
+.wave{height:34px;margin:6px 0;border-radius:3px;background:var(--aud);display:flex;align-items:center;gap:2px;padding:0 6px;overflow:hidden}
+.wave i{flex:1;background:rgba(255,255,255,.55);border-radius:1px}
+.play-h{position:absolute;top:0;bottom:0;left:calc(110px + (100% - 110px) * var(--p,.35));width:2px;background:var(--ph);pointer-events:none;z-index:2}
+.play-h::before{content:"";position:absolute;top:-1px;left:-6px;border:7px solid transparent;border-top-color:var(--ph)}
+@media(max-width:600px){.rul,.tr{grid-template-columns:52px minmax(0,1fr)}.tr .hd span{display:none}.play-h{left:calc(52px + (100% - 52px) * var(--p,.35))}}
+.notes{display:grid;gap:4px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));background:var(--edge);border:1px solid var(--edge);border-top:0}
+.notes div{background:var(--panel);padding:14px 16px}
+.notes h3{margin:0 0 4px;font-size:15px;display:flex;gap:8px;align-items:center}
+.notes h3 i{width:12px;height:12px;border-radius:2px;background:var(--c)}
+.notes p{margin:0;color:var(--mute);font-size:14px}
+/* deliver */
+.deliver{margin-top:4px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;background:var(--edge);border:1px solid var(--edge);border-radius:0 0 6px 6px;overflow:hidden}
+@media(max-width:760px){.deliver{grid-template-columns:minmax(0,1fr)}}
+.deliver .pnl>div{padding:16px}
+.deliver h2{margin:0 0 6px;font-size:24px}
+.job{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:6px}
+.prog{height:10px;background:#3a3a3f;border-radius:3px;overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;width:100%;background:var(--sel)}
+/* page bar */
+.pages{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--head);border-top:1px solid var(--edge);display:flex;justify-content:center;gap:clamp(4px,2vw,28px);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));overflow-x:auto}
+.pages a{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--dim);font-size:11.5px;min-width:54px;padding:4px 6px;border-radius:5px}
+.pages a svg{width:22px;height:22px}
+.pages a:hover,.pages a.on{color:var(--sel)}
+.insp .l .lead{font-style:italic;font-weight:500;font-size:13px;line-height:1.45;letter-spacing:.02em;max-width:none}
+.insp .l h1{color:var(--sel)}.insp .l .lead{color:var(--ink)}
+.insp .r .prop span{color:var(--sel);white-space:nowrap;font-weight:700;letter-spacing:.06em}.insp .r .prop{grid-template-columns:auto minmax(0,1fr);gap:20px}
+.insp .r .lead{color:var(--ink);font-family:"Space Grotesk",Inter,sans-serif;font-size:15px;line-height:1.65}
+.insp .r .sect.haqimda span:first-child{color:var(--ink);font-family:Poppins,Inter,sans-serif;font-weight:600;font-size:13px;letter-spacing:.01em}
+footer{text-align:center;color:var(--dim);font-size:13px;padding:18px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="name">yumu_edit · Montaj darslari</span><span class="mono">25 fps</span></div>
+<nav class="tools" aria-label="Bo'limlar">
+<a href="#pool"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="4" y="2.5" width="10" height="8" rx="1"/><path d="M2 5v8.5h10"/><circle cx="7" cy="5.3" r="0.9"/><path d="M5 9l2.3-2 1.7 1.5 1.5-1.2 2 1.7"/></svg>Media Pool</a>
+<a href="#top"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="5.3" cy="6.2" r="1.1"/><path d="M3 12.5l3.3-3.2 2.2 2 2.2-2L14 12"/></svg>Source Clip</a>
+<a href="#insp"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 3.6 L7.4 7.4"/><path d="M8 8 L11 11.2"/><path d="M12 3.6 L8.6 7.4"/><path d="M8 8 L5 11.2"/><path d="M11 11.2 q1.7 1 1 2.4 -0.7 1.3 -2.2 0.5 -0.9 -0.5 -0.7 -1.6 z" fill="currentColor"/><path d="M5 11.2 q-1.7 1 -1 2.4 0.7 1.3 2.2 0.5 0.9 -0.5 0.7 -1.6 z" fill="currentColor"/><path d="M12.6 3 a1.7 1.7 0 1 0 0.8 2.2"/></svg>Inspector</a>
+<a href="#timeline"><svg viewBox="0 0 16 16" fill="currentColor" stroke="none"><rect x="2" y="4.4" width="4.4" height="1.5" rx="0.75"/><rect x="2" y="7.25" width="4.4" height="1.5" rx="0.75"/><rect x="2" y="10.1" width="4.4" height="1.5" rx="0.75"/><rect x="9.6" y="4.4" width="4.4" height="1.5" rx="0.75"/><rect x="9.6" y="7.25" width="4.4" height="1.5" rx="0.75"/><rect x="9.6" y="10.1" width="4.4" height="1.5" rx="0.75"/><path d="M8 3 v10.5" stroke="#e5463a" stroke-width="0.9" fill="none" stroke-linecap="round"/><path d="M6.8 2.3 h2.4 l-1.2 1.5 z" fill="#e5463a"/></svg>Timeline</a>
+<a href="#deliver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3"/><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3"/><circle cx="15" cy="9" r="1"/></svg>Deliver</a>
+</nav>
+
+<div class="work">
+<section class="pnl pool" id="pool">
+<div class="ph"><b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="4" y="2.5" width="10" height="8" rx="1"/><path d="M2 5v8.5h10"/><circle cx="7" cy="5.3" r="0.9"/><path d="M5 9l2.3-2 1.7 1.5 1.5-1.2 2 1.7"/></svg>Media Pool</b><span>Ishlarim · 6</span></div>
+<div class="bins" id="bins"></div>
+</section>
+
+<section class="pnl viewer" id="top">
+<div class="vtop"><span>Oldin / Keyin</span></div>
+<div class="stage">
+<div class="screen" id="scr">
+<img id="imgBefore" src="img/before1.jpg" alt="Montaj oldidan">
+<img class="after" id="imgAfter" src="img/after1.jpg" alt="Montajdan keyin">
+<span class="tag" style="left:8px">Oldin</span><span class="tag" style="right:8px">Keyin</span>
+<div class="line"></div>
+<input type="range" id="cmp" min="0" max="100" value="50" aria-label="Oldin va keyin kadrni solishtirish"><button type="button" class="vnav vprev" id="vprev" aria-label="Oldingi kadr">‹</button><button type="button" class="vnav vnext" id="vnext" aria-label="Keyingi kadr">›</button><div class="vdots" id="vdots"></div><span class="vcap" id="vcap"></span>
+</div>
+</div>
+<div class="trans" aria-hidden="true"><span>⏮</span><span>◀</span><span>■</span><span class="play">▶</span><span>⏭</span><span class="mono">00:00:59:24</span></div>
+</section>
+
+<section class="pnl insp" id="insp">
+<div class="ph"><b><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 3.6 L7.4 7.4"/><path d="M8 8 L11 11.2"/><path d="M12 3.6 L8.6 7.4"/><path d="M8 8 L5 11.2"/><path d="M11 11.2 q1.7 1 1 2.4 -0.7 1.3 -2.2 0.5 -0.9 -0.5 -0.7 -1.6 z" fill="currentColor"/><path d="M5 11.2 q-1.7 1 -1 2.4 0.7 1.3 2.2 0.5 0.9 -0.5 0.7 -1.6 z" fill="currentColor"/><path d="M12.6 3 a1.7 1.7 0 1 0 0.8 2.2"/></svg>Inspector</b></div>
+<div class="ins">
+<div class="l"><h1>TIMELINE ICHIDAGI SIRLARNI O'RGANISHNI XOHLAYSIZMI?</h1>
+<p class="lead">MEN YUMU_EDIT. TO'YLAR, REKLAMALAR VA PODKASTLARNI KESAMAN, ULAYMAN VA ULARGA RANG BERAMAN. ENDI SHU SIRLARNI HAR HAFTA 60 SONIYADA SIZ BILAN BO'LISHAMAN. TAYYOR BO'LSANGIZ, PASTDAGI TELEGRAM KANALGA ULANING!</p>
+<div class="acts"><a class="btn main" href="https://t.me/yumu_edit_gr">Telegram kanalga ulanish</a><a class="btn" href="https://www.instagram.com/yumu_edit/">Darslarni ko'rish</a></div></div>
+<div class="r"><div class="sect haqimda"><span>Men haqimda</span><span>⌄</span></div>
+<p class="lead" style="font-size:14px;letter-spacing:.03em">Men 13 yillik tajribaga ega video montaj ustasiman. Bu vaqt oralig'ida QISQA METRAJLI FILM, HUJJATLI FILM, TO'Y VIDEOSI, PODKAST VA REELSlarni montaj qilganman. Men uchun montaj bu ritm, rang esa his. Ikkalasi birlashsa, oddiy video kinoga aylanadi.</p>
+<div class="sect haqimda"><span>Montaj ustasiga kerak</span><span>⌄</span></div>
+<div class="prop"><span>KREATIVLIK</span><input class="rng" type="range" min="0" max="100" value="68" style="--v:68%" aria-label="Kreativlik"></div>
+<div class="prop"><span>MUSIQIY DID</span><input class="rng" type="range" min="0" max="100" value="57" style="--v:57%" aria-label="Musiqiy did"></div>
+<div class="prop"><span>SABR VA TIRISHQOQLIK</span><input class="rng" type="range" min="0" max="100" value="74" style="--v:74%" aria-label="Sabr va tirishqoqlik"></div>
+</div></div>
+</section>
+</div>
+
+<section class="tl" id="timeline" aria-label="Darslar timeline">
+<div class="rul"><span class="tc mono" id="tc">00:00:21:00</span><div class="marks mono"><span>0 s</span><span>15</span><span>30</span><span>45</span><span>60 s</span></div></div>
+<div class="lanes" id="lanes"><div class="play-h" id="ph"></div></div>
+</section>
+<div class="notes" id="notes"></div>
+
+<div class="deliver" id="deliver">
+<section class="pnl"><div class="ph"><b>Deliver</b><span>Render Queue</span></div><div>
+<h2>Eksport tayyor</h2>
+<p class="lead">Yangi darslar va ishlar Instagram va Telegram kanalda chiqadi. Savollar bo'lsa, Direct'ga yozing.</p>
+</div></section>
+<section class="pnl"><div class="ph"><b>Job 1</b></div><div>
+<div class="job mono"><span>yumu_edit_final.mp4</span><span>100%</span></div>
+<div class="prog"><i></i></div>
+<div class="acts"><a class="btn main" href="https://www.instagram.com/yumu_edit/">Instagram: @yumu_edit</a><a class="btn" href="https://t.me/yumu_edit_gr">Telegram: @yumu_edit_gr</a></div>
+</div></section>
+</div>
+<footer>© 2026 Umurzoq Odilov · yumu_edit</footer>
+</div>
+
+<nav class="pages" aria-label="Sahifalar" id="pages">
+<a href="#pool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5v4M16 5v4"/></svg>Media</a>
+<a href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 4l12 16M18 4L6 20"/><circle cx="6" cy="4" r="2"/><circle cx="18" cy="4" r="2"/></svg>Cut</a>
+<a href="#timeline" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h10M7 14h14M3 20h8"/><path d="M15 3v18"/></svg>Edit</a>
+<a href="#insp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 7l3 3M14 14l3 3"/></svg>Fusion</a>
+<a href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg>Color</a>
+<a href="#timeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg>Fairlight</a>
+<a href="#deliver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Deliver</a>
+</nav>
+
+<script>
+{
+const works=[
+ ["....with LOVE!","To'y","https://www.instagram.com/reel/DSA7AkDjF_l/","linear-gradient(160deg,#ffb07a,#ef7b62 55%,#5b2440)"],
+ ["\"Ishonch\" brendi","Reklama","https://www.instagram.com/reel/DLzuoMcCtHw/","linear-gradient(160deg,#7fd6de,#2c8f9a 55%,#123c47)"],
+ ["Hujjatli film","Rang berish","https://www.instagram.com/reel/DLk8DSqiuSx/","linear-gradient(160deg,#c9d3e6,#5d7398 55%,#1d2a42)"],
+ ["To'y grading","Rang berish","https://www.instagram.com/reel/DLlJ6k7Cujg/","linear-gradient(160deg,#f6d6a8,#c98a6b 55%,#4a2a35)"],
+ ["Timeline ichidan","Montaj","https://www.instagram.com/reel/DWa1-WFAvl5/","linear-gradient(160deg,#d7c6ff,#8e70d8 55%,#2e2257)"],
+ ["\"Desen\" mebel","Reklama","https://www.instagram.com/reel/DLk5pwoi9tp/","linear-gradient(160deg,#f7dc8a,#d9a33f 55%,#4d3413)"]
+];
+document.getElementById('bins').innerHTML=works.map(([t,k,u,g])=>`<a class="clipc" href="${u}"><div class="th" style="background:${g}"></div><span>${t}</span><small>${k}</small></a>`).join('');
+
+const rub=[
+ ["V3","Montaj sirlari",30,45,"var(--title)","Professionallik siri kichik detallarga e'tiborli bo'lishda yashirilgan."],
+ ["V2","Oldin / Keyin",15,30,"var(--vid2)","Oddiy kadrni rang, ovoz yoki o'tish bilan qanday \"qimmat\" qilish."],
+ ["V1","Montaj xatolari",30,60,"var(--vid)","Yangi boshlovchilar qiladigan bitta xato va uni tuzatish yo'li."]
+];
+const lanes=document.getElementById('lanes');
+lanes.insertAdjacentHTML('beforeend',rub.map(([v,t,a,b,c])=>`<div class="tr"><div class="hd"><b>${v}</b><span>Video ${v.slice(1)}</span></div><div class="ln"><div class="c" style="--s:${a/60*100}%;--w:${(b-a)/60*100}%;--c:${c}"><b>${t}</b><small>${a}–${b} soniya</small></div></div></div>`).join('')+
+ `<div class="tr"><div class="hd"><b>A1</b><span>Ovoz</span></div><div class="ln"><div class="wave">${Array.from({length:90},(_,i)=>`<i style="height:${20+Math.round(70*Math.abs(Math.sin(i*1.7)*Math.cos(i*.31)))}%"></i>`).join('')}</div></div></div>`);
+document.getElementById('notes').innerHTML=rub.map(([v,t,a,b,c,d])=>`<div><h3><i style="--c:${c}"></i>${t}</h3><p>${d}</p></div>`).join('');
+
+const scr=document.getElementById('scr'),cmp=document.getElementById('cmp');
+cmp.addEventListener('input',()=>scr.style.setProperty('--x',cmp.value+'%'));
+const frames=[{b:'img/before1.jpg',a:'img/after1.jpg',name:'Natural'},{b:'img/before2.jpg',a:'img/after2.jpg',name:'Teal & Orange'},{b:'img/before3.jpg',a:'img/after3.jpg',name:'Minimalistik'}];let fi=0;const imgB=document.getElementById('imgBefore'),imgA=document.getElementById('imgAfter'),vcap=document.getElementById('vcap'),vdots=document.getElementById('vdots');function showFrame(){const f=frames[fi];imgB.src=f.b;imgA.src=f.a;vcap.textContent=f.name;cmp.value=50;scr.style.setProperty('--x','50%');[...vdots.children].forEach((d,i)=>d.classList.toggle('on',i===fi));}frames.forEach((f,i)=>{const d=document.createElement('button');d.type='button';d.setAttribute('aria-label',(i+1)+'-kadr');d.addEventListener('click',()=>{fi=i;showFrame();});vdots.appendChild(d);});document.getElementById('vprev').addEventListener('click',()=>{fi=(fi-1+frames.length)%frames.length;showFrame();});document.getElementById('vnext').addEventListener('click',()=>{fi=(fi+1)%frames.length;showFrame();});showFrame();
+document.querySelectorAll('.rng').forEach(r=>r.addEventListener('input',()=>r.style.setProperty('--v',r.value+'%')));
+
+const ph=document.getElementById('ph'),tc=document.getElementById('tc'),pad=n=>String(n).padStart(2,'0');
+const tick=()=>{const m=document.documentElement.scrollHeight-innerHeight,p=m>0?Math.min(1,scrollY/m):0;lanes.style.setProperty('--p',p);const f=Math.round(p*60*25);tc.textContent=`00:00:${pad(Math.floor(f/25))}:${pad(f%25)}`};
+addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);tick();
+
+const pg=[...document.querySelectorAll('#pages a')];
+pg.forEach(a=>a.addEventListener('click',()=>{pg.forEach(x=>x.classList.remove('on'));a.classList.add('on')}));
+}
+</script>
+</body>
+</html>
